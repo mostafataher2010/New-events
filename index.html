@@ -4,203 +4,462 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Update Games — Mo7a</title>
 <style>
-  :root{--bg:#000;--muted:#bdbdbd;--card:#0b0b0b}
+  :root{
+    --bg:#000;--muted:#bdbdbd;--card:#0b0b0b;--border:rgba(255,255,255,0.08);
+    --warn:#ff3b30;--accent:#0a84ff;
+  }
   html,body{height:100%;margin:0}
   body{
-    background:var(--bg);
-    color:#fff;
+    background:var(--bg);color:#fff;
     font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
     padding:18px;display:flex;align-items:flex-start;justify-content:center;
   }
-  .wrap{width:100%;max-width:980px}/* Big animated rainbow title */ @keyframes rainbowShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}} .title{ text-align:center;margin:6px 0 22px;font-size:44px;line-height:1.03;font-weight:900; background:linear-gradient(90deg,#ff3b30,#ff9500,#ffdc00,#34c759,#0a84ff,#5e5ce6,#af52de); background-size:400% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbowShift 6s linear infinite; } @media (max-width:480px){.title{font-size:32px}}
+  .wrap{width:100%;max-width:980px}
 
-.list{display:flex;flex-direction:column;gap:12px} .card{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:14px;border-radius:12px} .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px} .gamename{font-weight:800;font-size:18px} .eventname{font-weight:700} .timer{margin-left:auto;font-family:monospace} .desc{display:none;margin-top:10px;padding:12px;border-radius:10px;background:#060606;color:#eee;border:1px solid rgba(255,255,255,0.03)} .meta{font-size:13px;color:var(--muted);margin-top:8px}
+  /* Big animated rainbow title */
+  @keyframes rainbowShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  .title{
+    text-align:center;margin:6px 0 22px;font-size:44px;line-height:1.03;font-weight:900;
+    background:linear-gradient(90deg,#ff3b30,#ff9500,#ffdc00,#34c759,#0a84ff,#5e5ce6,#af52de);
+    background-size:400% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:rainbowShift 6s linear infinite;
+  }
+  @media (max-width:480px){.title{font-size:32px}}
 
-/* Text styles for special words / .rainbow{background:linear-gradient(90deg,#ff3b30,#ff9500,#ffdc00,#34c759,#0a84ff,#5e5ce6,#af52de);background-size:400% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbowShift 5s linear infinite;font-weight:800} .dark-green{color:#0b6623;font-weight:700} .dark-red{color:#8b0000;font-weight:700} .light-pink{color:#ffb6c1;font-weight:700} .light-brown{color:#b87a3a;font-weight:700} .mythic{color:#ff3b30;font-weight:700} .white-word{color:#fff;font-weight:700} .brown-word{color:#8b5a2b;font-weight:700} .red{color:#ff3b30;font-weight:700} .half-green-yellow{background:linear-gradient(90deg,#00a859 50%,#ffde00 50%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800} / Lady Gaga: half red, half white / .half-red-white{background:linear-gradient(90deg,#ff3b30 50%,#ffffff 50%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800} / Brainrot god & event rainbow */ .rainbow-strong{background:linear-gradient(90deg,#ff3b30,#ff9500,#34c759,#0a84ff);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+  /* Cards */
+  .list{display:flex;flex-direction:column;gap:12px}
+  .card{background:transparent;border:1px solid var(--border);padding:14px;border-radius:12px}
+  .card:active{transform:scale(.997)}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .gamename{font-weight:900;font-size:18px;display:flex;align-items:center;gap:8px}
+  .badge-new{background:#e50000;color:#fff;font-weight:900;font-size:11px;padding:3px 8px;border-radius:8px;text-transform:uppercase;letter-spacing:.5px}
+  .eventname{font-weight:800;cursor:pointer}
+  .eventname.locked{pointer-events:none;opacity:.5}
+  .timer{margin-left:auto;font-family:monospace}
+  .meta{font-size:13px;color:var(--muted);margin-top:8px}
 
-/* small screens spacing */ @media (max-width:600px){ .row{flex-direction:column;align-items:flex-start} .timer{margin-left:0;margin-top:8px} }
+  /* Description panel (animated open/close) */
+  .desc{
+    overflow:hidden;max-height:0;opacity:0;
+    transition:max-height .35s ease, opacity .35s ease;
+    margin-top:0;padding:0;border-radius:10px;background:#060606;color:#eee;border:1px solid rgba(255,255,255,0.06)
+  }
+  .desc.open{max-height:500px;opacity:1;margin-top:10px;padding:12px}
 
-.credits{margin-top:20px;text-align:center;color:var(--muted);font-size:14px} .more{margin-top:10px;text-align:center} </style>
+  /* Rainbow helpers */
+  .rainbow{
+    background:linear-gradient(90deg,#ff3b30,#ff9500,#ffdc00,#34c759,#0a84ff,#5e5ce6,#af52de);
+    background-size:400% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:rainbowShift 5s linear infinite;font-weight:800
+  }
+  .rainbow-strong{
+    background:linear-gradient(90deg,#ff3b30,#ff9500,#34c759,#0a84ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800
+  }
+  .half-red-white{
+    background:linear-gradient(90deg,#ff3b30 50%,#ffffff 50%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800
+  }
 
+  /* “???” button + warning */
+  .mystery{display:inline-block;margin-top:8px;cursor:pointer;font-weight:900}
+  .warn{
+    display:none;margin-top:8px;padding:10px;border-radius:10px;
+    background:rgba(255,59,48,.09);border:1px solid rgba(255,59,48,.35);
+    color:#ffd1cc;font-weight:700
+  }
+  .warn.show{display:block;animation:blink 1.2s linear infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+  .dots::after{
+    content:"";display:inline-block;width:1.5em;text-align:left;
+    animation:dots 1.2s steps(3,end) infinite
+  }
+  @keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+
+  /* Announcement block */
+  .announce{
+    margin:14px 0 8px;padding:14px;border:1px dashed var(--border);border-radius:12px;background:#050505
+  }
+  .ann-timer{font-family:monospace;margin-top:6px}
+  .hidden{display:none}
+
+  /* Small screens */
+  @media (max-width:600px){
+    .row{flex-direction:column;align-items:flex-start}
+    .timer{margin-left:0;margin-top:8px}
+  }
+
+  .credits{margin-top:20px;text-align:center;color:var(--muted);font-size:14px}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="title">Update Games</div><div class="list">
+<div class="wrap">
+  <div class="title">Update Games</div>
 
-  <!-- 1 Grow a Garden -->
-  <div class="card" data-has-desc="true" onclick="toggleDesc('g1')">
-    <div class="row">
-      <div>
-        <div class="gamename"><span style="color:green">1 - Grow a Garden:</span></div>
-        <div class="eventname"><span style="color:green">Beanstalk Event</span></div>
-      </div>
-      <div id="t1" class="timer"></div>
+  <!-- Announcement (tomorrow 10:00 PM local) -->
+  <div id="announce" class="announce">
+    <div>
+      <span class="rainbow">New Game</span> will be added by tomorrow called
+      <span class="rainbow">Blox fruit's new event</span> Coming By tomorrow...
     </div>
-    <div id="g1" class="desc">
-      <div>Tall and towering, this <span class="rainbow">update</span> brings the <span class="dark-green">beanstalk</span> <span class="rainbow">event</span>. Grow, climb, and unlock all kinds of <span class="rainbow">new rewards</span>...</div>
-      <div style="height:8px"></div>
-      <div>This <span class="rainbow">update</span> also brings the Garden Guide, an index for plants, pets, and more. Track your collection, complete achievements, and level up your garden!</div>
-      <div style="height:8px"></div>
-      <div>Discover and play the <span class="dark-green">beanstalk</span> <span class="rainbow">event</span> progress through the new Garden Guide + unlock all <span class="rainbow">new rewards</span>, seeds, pets, items, weather, new features and more.</div>
-      <div style="height:8px"></div>
-      <div>Follow the <span class="rainbow">event</span> so you don't miss out</div>
-    </div>
+    <div id="announceTimer" class="ann-timer"></div>
+  </div>
+  <div id="announceReleased" class="announce hidden">
+    <span class="rainbow">New Game</span> has been released to the link!!
   </div>
 
-  <!-- 2 Steal a Brainrot -->
-  <div class="card" data-has-desc="true" onclick="toggleDesc('g2')">
-    <div class="row">
-      <div>
-        <div class="gamename"><span style="color:blue">2 - Steal a Brainrot:</span></div>
-        <div class="eventname"><span class="rainbow">New Brainrot</span></div>
+  <div class="list" id="gameList">
+
+    <!-- 1 Grow a Garden -->
+    <div class="card" data-id="grow" data-release-name="Beanstalk Event" data-has-desc="true">
+      <div class="row">
+        <div class="gamename" style="color:green">
+          1 - Grow a Garden:
+          <span class="eventname locked" data-role="eventname" title="Locked until release"></span>
+        </div>
+        <div id="t1" class="timer" data-release-after-hours="2"></div>
       </div>
-      <div id="t2" class="timer"></div>
+
+      <div class="mystery rainbow" data-role="mystery">???</div>
+      <div class="warn" data-role="warn">
+        ⚠️ Sorry You have to wait for the events to come out<br>
+        The new event is coming soon<span class="dots"></span>
+      </div>
+
+      <div class="desc" data-role="desc">
+        <div>Tall and towering, this <span class="rainbow">update</span> brings the <span class="rainbow-strong">beanstalk</span> <span class="rainbow">event</span>. Grow, climb, and unlock new rewards...</div>
+        <div style="height:8px"></div>
+        <div>This update adds the Garden Guide—index plants, pets, achievements, and level up your garden!</div>
+        <div style="height:8px"></div>
+        <div>Discover and play the <span class="rainbow-strong">beanstalk</span> event, unlock seeds, pets, items, weather, and more.</div>
+      </div>
     </div>
-    <div id="g2" class="desc">
-      <div><strong>5 <span class="rainbow">BRAINROTS</span></strong></div>
-      <div style="height:8px"></div>
-      <div>⁃ <span class="mythic">Tracoducotulu Delapeladustuz</span> (<span class="mythic">Mythic</span>)</div>
-      <div>⁃ Tralalita tralala (<span class="rainbow-strong">Brainrot God</span>)</div>
-      <div>⁃ Urubini Flamenguini (<span class="rainbow-strong">Brainrot God</span>)</div>
-      <div>⁃ Los Matteos (<span class="white-word">Secret</span>)</div>
-      <div style="height:6px"></div>
-      <div>-??? (<span class="white-word">Secret</span>)</div>
-      <div style="height:8px"></div>
-      <div><strong>TACO TUESDAY <span class="rainbow">EVENT</span> (ONLY ON TUESDAYS)</strong></div>
-      <div>⁃ Feed Sammy taco Brainrots to get a <span class="rainbow-strong">Brainrot God</span> or <span class="white-word">Secret</span>!</div>
-      <div style="height:8px"></div>
-      <div>-3 New Brainrots</div>
-      <div style="height:8px"></div>
-      <div><strong><span class="light-brown">MATTEO</span> RITUAL REWORK</strong></div>
-      <div>⁃ <span class="light-brown">Matteo</span> ritual will now give a trait and Los Matteos</div>
-      <div style="height:8px"></div>
-      <div><strong>2 NEW TRAITS</strong></div>
-      <div>⁃ Matteo's Hat</div>
-      <div>⁃ Brazil Flag (<span class="half-green-yellow">BRAZIL</span>)</div>
-      <div style="height:8px"></div>
-      <div>+ SURPRISE <span class="half-green-yellow">BRAZIL</span> <span class="rainbow">EVENT</span>!</div>
+
+    <!-- 2 Steal a Brainrot -->
+    <div class="card" data-id="brainrot" data-release-name="New Brainrot" data-has-desc="true">
+      <div class="row">
+        <div class="gamename" style="color:blue">
+          2 - Steal a Brainrot:
+          <span class="eventname locked" data-role="eventname" title="Locked until release"></span>
+        </div>
+        <div id="t2" class="timer" data-release-after-hours="2"></div>
+      </div>
+
+      <div class="mystery rainbow" data-role="mystery">???</div>
+      <div class="warn" data-role="warn">
+        ⚠️ Sorry You have to wait for the events to come out<br>
+        The new event is coming soon<span class="dots"></span>
+      </div>
+
+      <div class="desc" data-role="desc">
+        <div><strong>5 <span class="rainbow">BRAINROTS</span></strong></div>
+        <div style="height:8px"></div>
+        <div>⁃ <span class="rainbow-strong">Tracoducotulu Delapeladustuz</span> (Mythic)</div>
+        <div>⁃ Tralalita tralala (Brainrot God)</div>
+        <div>⁃ Urubini Flamenguini (Brainrot God)</div>
+        <div>⁃ Los Matteos (Secret)</div>
+        <div>⁃ ??? (Secret)</div>
+        <div style="height:8px"></div>
+        <div><strong>Taco Tuesday <span class="rainbow">Event</span> (Only Tuesdays)</strong></div>
+        <div>Feed Sammy taco Brainrots for a Brainrot God or Secret!</div>
+        <div style="height:8px"></div>
+        <div>+ Surprise Brazil <span class="rainbow">Event</span>!</div>
+      </div>
     </div>
+
+    <!-- 3 99 Nights in the Forest -->
+    <div class="card" data-id="forest" data-release-name="The Fishing Update" data-has-desc="true">
+      <div class="row">
+        <div class="gamename" style="color:brown">
+          3 - 99 Nights in the Forest:
+          <span class="eventname locked" data-role="eventname" title="Locked until release"></span>
+        </div>
+        <div id="t3" class="timer" data-release-after-hours="2"></div>
+      </div>
+
+      <div class="mystery rainbow" data-role="mystery">???</div>
+      <div class="warn" data-role="warn">
+        ⚠️ Sorry You have to wait for the events to come out<br>
+        The new event is coming soon<span class="dots"></span>
+      </div>
+
+      <div class="desc" data-role="desc">
+        <div>Grab your <span class="rainbow-strong">fishing</span> rods—time to catch food for your team.</div>
+      </div>
+    </div>
+
+    <!-- 4 Dress To Impress -->
+    <div class="card" data-id="dti" data-release-name="LADY GAGA'S MAYTHEM" data-has-desc="true">
+      <div class="row">
+        <div class="gamename" style="color:lightblue">
+          4 - Dress To Impress:
+          <span class="eventname locked" data-role="eventname" title="Locked until release"></span>
+        </div>
+        <div id="t4" class="timer" data-release-after-hours="2"></div>
+      </div>
+
+      <div class="mystery rainbow" data-role="mystery">???</div>
+      <div class="warn" data-role="warn">
+        ⚠️ Sorry You have to wait for the events to come out<br>
+        The new event is coming soon<span class="dots"></span>
+      </div>
+
+      <div class="desc" data-role="desc">
+        <div>The Mistress of Mayhem takes over <strong>Dress To Impress</strong>.</div>
+        <div style="height:8px"></div>
+        <div>Explore new <span class="half-red-white">Lady Gaga</span> themes, clothes, items & more. The category is… <span style="color:#8b0000;font-weight:800">Dress To Survive</span>.</div>
+      </div>
+    </div>
+
+    <!-- 5 Brookhaven -->
+    <div class="card" data-id="brook" data-release-name="New Houses + More" data-has-desc="true">
+      <div class="row">
+        <div class="gamename" style="color:red">
+          5 - Brookhaven:
+          <span class="eventname locked" data-role="eventname" title="Locked until release"></span>
+        </div>
+        <div id="t5" class="timer" data-release-after-hours="2"></div>
+      </div>
+
+      <div class="mystery rainbow" data-role="mystery">???</div>
+      <div class="warn" data-role="warn">
+        ⚠️ Sorry You have to wait for the events to come out<br>
+        The new event is coming soon<span class="dots"></span>
+      </div>
+
+      <div class="desc" data-role="desc">
+        <div><span class="rainbow">Something BIG</span> is coming to Brookhaven. Stay tuned!</div>
+      </div>
+    </div>
+
+    <!-- 6 Blade Ball -->
+    <div class="card" data-id="blade" data-release-name="Strike Tournament!" data-has-desc="false">
+      <div class="row">
+        <div class="gamename" style="color:red">
+          6 - Blade Ball:
+          <span class="eventname locked" data-role="eventname" title="Locked until release"></span>
+        </div>
+        <div id="t6" class="timer" data-release-after-hours="2"></div>
+      </div>
+
+      <div class="mystery rainbow" data-role="mystery">???</div>
+      <div class="warn" data-role="warn">
+        ⚠️ Sorry You have to wait for the events to come out<br>
+        The new event is coming soon<span class="dots"></span>
+      </div>
+    </div>
+
+    <!-- 7 Blox Fruits (hidden until announcement flips) -->
+    <div id="bloxCard" class="card hidden" data-id="blox" data-release-name="Lightning Update" data-has-desc="true">
+      <div class="row">
+        <div class="gamename" style="color:#79c0ff">
+          <span class="badge-new">NEW!!</span>
+          Blox fruits:
+          <span class="eventname" data-role="eventname">Lightning update</span>
+        </div>
+        <div id="t7" class="timer"></div>
+      </div>
+
+      <div class="desc" data-role="desc">
+        <div><strong>This update is starting things off in a shocking way, the Lightning Fruit!</strong></div>
+        <div style="height:8px"></div>
+        <div>Set sail to a new island, take on new quests and discover fishing for the first time in Blox Fruits.
+          Craft consumable potions, savor food items, and experience the hourly lightning event to earn summer tokens.</div>
+        <div style="height:8px"></div>
+        <div><em>This is one update you don't want to miss!</em></div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- 3 99 Nights in the Forest -->
-  <div class="card" data-has-desc="true" onclick="toggleDesc('g3')">
-    <div class="row">
-      <div>
-        <div class="gamename"><span style="color:brown">3 - 99 Nights in the Forest:</span></div>
-        <div class="eventname"><span style="color:red">The Fishing Update</span></div>
-      </div>
-      <div id="t3" class="timer"></div>
-    </div>
-    <div id="g3" class="desc">
-      <div>Grab your <span class="red">fishing</span> rods, it's time to catch some food for your team</div>
-    </div>
-  </div>
-
-  <!-- 4 Dress To Impress -->
-  <div class="card" data-has-desc="true" onclick="toggleDesc('g4')">
-    <div class="row">
-      <div>
-        <div class="gamename"><span style="color:lightblue">4 - Dress To Impress:</span></div>
-        <div class="eventname"><span style="color:red">LADY GAGA'S MAYTHEM</span></div>
-      </div>
-      <div id="t4" class="timer"></div>
-    </div>
-    <div id="g4" class="desc">
-      <div>The Mistress of Mayhem has decided to take over <span class="gamename">Dress To Impress</span></div>
-      <div style="height:8px"></div>
-      <div>Explore New <span class="half-red-white">Lady Gaga</span> Related Themes.</div>
-      <div>Clothes, Items and More!</div>
-      <div style="height:8px"></div>
-      <div>Move over, <span class="light-pink">Lana</span>! <span class="half-red-white">Lady Gaga</span> has now taken role as Empress of Style Showdown. Explore the new '<span class="dark-green">Zombieboy</span>' challenge only in Style Showdown.</div>
-      <div style="height:8px"></div>
-      <div>You might even have a chance to meet <span class="half-red-white">Lady Gaga</span> In-Game through an <span class="rainbow">Exclusive outfit</span> Competition, judged by <span class="half-red-white">Lady Gaga</span> herself.</div>
-      <div style="height:8px"></div>
-      <div>The Category is... <span class="dark-red">Dress To Survive</span>.</div>
-      <div style="height:8px"></div>
-      <div>Sign up now to be first in line for our <span class="rainbow">BIGGEST EVENT</span>. YET!</div>
-    </div>
-  </div>
-
-  <!-- 5 Brookhaven -->
-  <div class="card" data-has-desc="true" onclick="toggleDesc('g5')">
-    <div class="row">
-      <div>
-        <div class="gamename"><span style="color:red">5 - Brookhaven:</span></div>
-        <div class="eventname"><span style="color:white">New Houses + More</span></div>
-      </div>
-      <div id="t5" class="timer"></div>
-    </div>
-    <div id="g5" class="desc">
-      <div><span class="rainbow">Something BIG</span> <span class="rainbow">Coming to</span> Brookhaven! Stay tuned for more info</div>
-    </div>
-  </div>
-
-  <!-- 6 Blade Ball (no description) -->
-  <div class="card" data-has-desc="false" onclick="toggleDesc('g6')">
-    <div class="row">
-      <div>
-        <div class="gamename"><span style="color:red">6 - Blade Ball:</span></div>
-        <div class="eventname"><span class="rainbow">Strike Tournament!</span></div>
-      </div>
-      <div id="t6" class="timer"></div>
-    </div>
-  </div>
-
+  <div class="credits">Made by Mo7a🇪🇬 • scripts by ChatGPT💀</div>
 </div>
 
-<div class="credits">Made by Mo7a🇪🇬 but the scripts by ChatGPT💀</div>
-<div class="more"><span class="rainbow">More games coming soon...</span></div>
+<!-- tiny click sound (base64, no internet needed) -->
+<audio id="clickSnd" preload="auto">
+  <source src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQAA" type="audio/mp3">
+</audio>
 
-  </div><script>
-// Toggle descriptions (only if game has description)
-function toggleDesc(id){
-  const el = document.getElementById(id);
-  if(!el) return;
-  const parent = el.closest('.card');
-  if(parent && parent.getAttribute('data-has-desc')==='false') return;
-  el.style.display = (el.style.display===''||el.style.display==='none')? 'block':'none';
-}
+<script>
+/* =========================
+   UTIL: play click sound
+========================= */
+function clickSnd(){ const a=document.getElementById('clickSnd'); if(!a) return; a.currentTime=0; a.volume=0.35; a.play().catch(()=>{}); }
 
-// Timer configuration — uses local device timezone. Dates set to the ones you requested.
-const timers = [
-  {id:'t1', dateStr:'August 16, 2025 17:00:00'}, // Grow a Garden — Aug 16 5:00PM
-  {id:'t2', dateStr:'August 16, 2025 00:00:00'}, // Steal a Brainrot — Aug 16 12:00AM
-  {id:'t3', dateStr:'August 15, 2025 18:00:00'}, // 99 Nights — Aug 15 6:00PM
-  {id:'t4', dateStr:'August 16, 2025 18:00:00'}, // Dress To Impress — Aug 16 6:00PM
-  {id:'t5', dateStr:'August 15, 2025 22:00:00'}, // Brookhaven — Aug 15 10:00PM
-  {id:'t6', dateStr:'August 16, 2025 00:00:00'}  // Blade Ball — Aug 16 12:00AM
-];
-
-function startTimers(){
-  timers.forEach(t=>{
-    const el = document.getElementById(t.id);
-    if(!el) return;
-    const target = new Date(t.dateStr).getTime();
-    const iv = setInterval(()=>{
-      const now = Date.now();
-      let diff = target - now;
-      if(diff <= 0){
-        clearInterval(iv);
-        el.innerHTML = '<span class="rainbow">Happening now</span>';
-        return;
-      }
-      const days = Math.floor(diff / (1000*60*60*24));
-      const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
-      const mins = Math.floor((diff % (1000*60*60)) / (1000*60));
-      const secs = Math.floor((diff % (1000*60)) / 1000);
-      const totalHours = String(hours + days*24).padStart(2,'0');
-      const mm = String(mins).padStart(2,'0');
-      const ss = String(secs).padStart(2,'0');
-      const dt = new Date(t.dateStr);
-      let hour12 = dt.getHours();
-      const ampm = hour12>=12? 'PM':'AM';
-      hour12 = ((hour12+11)%12 +1);
-      const dateLabel = `${dt.toLocaleString(undefined,{month:'long'})}/${dt.getDate()}/${hour12}:${String(dt.getMinutes()).padStart(2,'0')}${ampm}`;
-      el.textContent = `${totalHours}:${mm}:${ss} (${dateLabel})`;
-    },1000);
+/* =========================
+   MYSTERY ("???") behavior
+========================= */
+function wireMystery(card){
+  const warn = card.querySelector('[data-role="warn"]');
+  const mystery = card.querySelector('[data-role="mystery"]');
+  if(!mystery || !warn) return;
+  mystery.addEventListener('click', e=>{
+    e.stopPropagation();
+    clickSnd();
+    // Toggle blinking warning
+    warn.classList.toggle('show');
   });
 }
 
-startTimers();
-</script></body>
-      </html>
+/* =========================
+   DESC toggles + animations
+========================= */
+function wireDescription(card){
+  const desc = card.querySelector('[data-role="desc"]');
+  const evt  = card.querySelector('[data-role="eventname"]');
+  if(!desc) return;
+  // Open/close when clicking the event name OR the whole card (if has desc and event visible)
+  if(evt){
+    evt.addEventListener('click', e=>{
+      e.stopPropagation();
+      clickSnd();
+      desc.classList.toggle('open');
+    });
+  }
+}
+
+/* =========================================
+   TIMERS for games (original 6) + behavior
+   - show HH:MM:SS and target label
+   - when hits 0 → "Happening now"
+   - after N hours in "Happening now", reveal event name
+========================================= */
+const gameTimers = [
+  {el:'t1', date:'August 16, 2025 17:00:00', cardId:'grow'},
+  {el:'t2', date:'August 16, 2025 00:00:00', cardId:'brainrot'},
+  {el:'t3', date:'August 15, 2025 18:00:00', cardId:'forest'},
+  {el:'t4', date:'August 16, 2025 18:00:00', cardId:'dti'},
+  {el:'t5', date:'August 15, 2025 22:00:00', cardId:'brook'},
+  {el:'t6', date:'August 16, 2025 00:00:00', cardId:'blade'},
+];
+
+function fmtCountdown(ms){
+  if(ms < 0) ms = 0;
+  const d = Math.floor(ms/86400000);
+  const h = Math.floor((ms%86400000)/3600000);
+  const m = Math.floor((ms%3600000)/60000);
+  const s = Math.floor((ms%60000)/1000);
+  const HH = String(h + d*24).padStart(2,'0');
+  return `${HH}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function fmtTargetLabel(dt){
+  let hour = dt.getHours(), ampm = hour>=12?'PM':'AM';
+  hour = ((hour+11)%12)+1;
+  const mm = String(dt.getMinutes()).padStart(2,'0');
+  return `${dt.toLocaleString(undefined,{month:'long'})}/${dt.getDate()}/${hour}:${mm}${ampm}`;
+}
+
+function startGameTimers(){
+  gameTimers.forEach(t=>{
+    const el = document.getElementById(t.el);
+    if(!el) return;
+    const target = new Date(t.date).getTime();
+    let happenedAt = null;
+    const iv = setInterval(()=>{
+      const now = Date.now();
+      const diff = target - now;
+      if(diff <= 0){
+        if(!happenedAt) happenedAt = now; // mark start of "Happening now"
+        el.innerHTML = '<span class="rainbow">Happening now</span>';
+        // After N hours, reveal event name beside game title
+        const card = document.querySelector(`.card[data-id="${t.cardId}"]`);
+        if(card){
+          const needHours = Number(card.querySelector('.timer')?.dataset.releaseAfterHours || 2);
+          if(now - happenedAt >= needHours*3600000){
+            revealEventName(card);
+            clearInterval(iv); // stop watching after reveal
+          }
+        }
+        return;
+      }
+      const dt = new Date(target);
+      el.textContent = `${fmtCountdown(diff)} (${fmtTargetLabel(dt)})`;
+    }, 250);
+  });
+}
+
+function revealEventName(card){
+  const evt = card.querySelector('[data-role="eventname"]');
+  if(!evt) return;
+  const name = card.getAttribute('data-release-name') || 'New Event';
+  evt.textContent = name;
+  evt.classList.remove('locked');
+}
+
+/* =========================================
+   ANNOUNCEMENT: "New Game ... tomorrow 10PM"
+   - local device timezone
+   - after end → hide block, show released text,
+     and reveal Blox Fruits card
+========================================= */
+function getTomorrowAt2200(){
+  const now = new Date();
+  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 22, 0, 0, 0);
+  return t.getTime();
+}
+function startAnnouncement(){
+  const box = document.getElementById('announce');
+  const box2 = document.getElementById('announceReleased');
+  const timerEl = document.getElementById('announceTimer');
+  const target = getTomorrowAt2200();
+
+  const iv = setInterval(()=>{
+    const diff = target - Date.now();
+    if(diff <= 0){
+      clearInterval(iv);
+      // flip UI
+      box.classList.add('hidden');
+      box2.classList.remove('hidden');
+      // reveal Blox Fruits card
+      const blox = document.getElementById('bloxCard');
+      if(blox) blox.classList.remove('hidden');
+      clickSnd();
+      return;
+    }
+    timerEl.textContent = fmtCountdown(diff);
+  }, 250);
+}
+
+/* =========================================
+   Blox Fruits timer (fixed date)
+========================================= */
+function startBloxTimer(){
+  const el = document.getElementById('t7');
+  if(!el) return;
+  const target = new Date('August 23, 2025 18:00:00').getTime();
+  const iv = setInterval(()=>{
+    const diff = target - Date.now();
+    if(diff <= 0){
+      clearInterval(iv);
+      el.innerHTML = '<span class="rainbow">Happening now</span>';
+      return;
+    }
+    const dt = new Date(target);
+    el.textContent = `${fmtCountdown(diff)} (${fmtTargetLabel(dt)})`;
+  }, 250);
+}
+
+/* =========================================
+   Wire up all cards
+========================================= */
+function initCards(){
+  document.querySelectorAll('.card').forEach(card=>{
+    wireMystery(card);
+    wireDescription(card);
+    // If a card starts already released (e.g., Blox Fruits), keep event clickable
+    const evt = card.querySelector('[data-role="eventname"]');
+    const id = card.getAttribute('data-id');
+    if(id === 'blox' && evt){
+      evt.classList.remove('locked');
+    }
+  });
+}
+
+/* boot */
+initCards();
+startGameTimers();
+startAnnouncement();
+startBloxTimer();
+</script>
+</body>
+</html>
