@@ -96,11 +96,11 @@
 <div class="wrap">
   <div class="title">Update Games</div>
 
-  <!-- Announcement (tomorrow 10:00 PM local) -->
+  <!-- Announcement (today 9:30 AM local) -->
   <div id="announce" class="announce">
     <div>
-      <span class="rainbow">New Game</span> will be added by tomorrow called
-      <span class="rainbow">Blox fruit's new event</span> Coming By tomorrow...
+      <span class="rainbow">New Game</span> will be added today called
+      <span class="rainbow">Blox fruit's new event</span> Coming soon...
     </div>
     <div id="announceTimer" class="ann-timer"></div>
   </div>
@@ -308,7 +308,7 @@ function wireDescription(card){
   const desc = card.querySelector('[data-role="desc"]');
   const evt  = card.querySelector('[data-role="eventname"]');
   if(!desc) return;
-  // Open/close when clicking the event name OR the whole card (if has desc and event visible)
+  // Open/close when clicking the event name
   if(evt){
     evt.addEventListener('click', e=>{
       e.stopPropagation();
@@ -320,9 +320,6 @@ function wireDescription(card){
 
 /* =========================================
    TIMERS for games (original 6) + behavior
-   - show HH:MM:SS and target label
-   - when hits 0 → "Happening now"
-   - after N hours in "Happening now", reveal event name
 ========================================= */
 const gameTimers = [
   {el:'t1', date:'August 16, 2025 17:00:00', cardId:'grow'},
@@ -361,7 +358,7 @@ function startGameTimers(){
       if(diff <= 0){
         if(!happenedAt) happenedAt = now; // mark start of "Happening now"
         el.innerHTML = '<span class="rainbow">Happening now</span>';
-        // After N hours, reveal event name beside game title
+        // After N hours in "Happening now", reveal event name
         const card = document.querySelector(`.card[data-id="${t.cardId}"]`);
         if(card){
           const needHours = Number(card.querySelector('.timer')?.dataset.releaseAfterHours || 2);
@@ -387,21 +384,21 @@ function revealEventName(card){
 }
 
 /* =========================================
-   ANNOUNCEMENT: "New Game ... tomorrow 10PM"
+   ANNOUNCEMENT: "New Game ... today 9:30AM"
    - local device timezone
    - after end → hide block, show released text,
      and reveal Blox Fruits card
 ========================================= */
-function getTomorrowAt2200(){
+function getTodayAt930(){
   const now = new Date();
-  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 22, 0, 0, 0);
+  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 30, 0, 0);
   return t.getTime();
 }
 function startAnnouncement(){
   const box = document.getElementById('announce');
   const box2 = document.getElementById('announceReleased');
   const timerEl = document.getElementById('announceTimer');
-  const target = getTomorrowAt2200();
+  const target = getTodayAt930();
 
   const iv = setInterval(()=>{
     const diff = target - Date.now();
